@@ -3,11 +3,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import os
+import glob
 import koreanize_matplotlib
 from datetime import datetime
 
 # 설정
-DATA_PATH = r"kyobobook/analysis/20260103_123347_kyobo_books.csv"
 OUTPUT_DIR = r"kyobobook/analysis"
 IMAGE_DIR = os.path.join(OUTPUT_DIR, "eda_images")
 REPORT_PATH = os.path.join(OUTPUT_DIR, "eda_report.md")
@@ -15,8 +15,17 @@ REPORT_PATH = os.path.join(OUTPUT_DIR, "eda_report.md")
 if not os.path.exists(IMAGE_DIR):
     os.makedirs(IMAGE_DIR)
 
+def get_latest_data_path(directory):
+    """지정된 디렉토리에서 가장 최근에 수정된 CSV 파일을 찾습니다."""
+    csv_files = glob.glob(os.path.join(directory, "*.csv"))
+    if not csv_files:
+        return None
+    latest_file = max(csv_files, key=os.path.getmtime)
+    return latest_file
+
 def load_data(path):
     try:
+        print(f"Loading data from: {path}")
         if path.endswith('.csv'):
             df = pd.read_csv(path, encoding='utf-8-sig') # 보통 한글 윈도우 csv는 utf-8-sig 또는 cp949
         elif path.endswith(('.xls', '.xlsx')):
@@ -28,12 +37,12 @@ def load_data(path):
         print(f"Error loading data: {e}")
         return None
 
-def analyze_data(df):
+def analyze_data(df, data_path):
     report_content = []
     
     # 1. 데이터 불러오기 및 구조 확인
     report_content.append(f"# 1. 데이터 불러오기\n")
-    report_content.append(f"- 데이터 파일: {DATA_PATH}")
+    report_content.append(f"- 데이터 파일: {data_path}")
     report_content.append(f"- 총 행 수: {df.shape[0]}, 총 열 수: {df.shape[1]}\n")
 
     # 2. 데이터 개요
@@ -159,6 +168,11 @@ def analyze_data(df):
     print(f"EDA Report saved to {REPORT_PATH}")
 
 if __name__ == "__main__":
-    df = load_data(DATA_PATH)
-    if df is not None:
-        analyze_data(df)
+    latest_data_path = get_latest_data_path(OUTPUT_DIR)
+    
+    if latest_data_path:
+        df = load_data(latest_data_path)
+        if df is not None:
+            analyze_data(df, latest_data_path)
+    else:
+        print(f"No CSV files found in {OUTPUT_DIR}")
