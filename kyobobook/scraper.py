@@ -9,6 +9,9 @@ import json
 
 # 설정
 OUTPUT_DIR = os.path.join("kyobobook", "analysis")
+CATEGORY_ID = "330143"
+DIVISION_CODE = "KOR"
+
 if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
 
@@ -22,7 +25,7 @@ logger.add(os.path.join(OUTPUT_DIR, "scraping_{time}.log"), rotation="10 MB")
 
 # 헤더
 headers = {
-    "referer": "https://product.kyobobook.co.kr/category/KOR/330143",
+    "referer": f"https://product.kyobobook.co.kr/category/{DIVISION_CODE}/{CATEGORY_ID}",
     "sec-ch-ua": '"Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',
     "sec-ch-ua-mobile": "?0",
     "sec-ch-ua-platform": '"Windows"',
@@ -37,8 +40,8 @@ def get_books(page):
     params = {
         "page": page,
         "per": 20,
-        "saleCmdtDvsnCode": "KOR",
-        "saleCmdtClstCode": "330143",
+        "saleCmdtDvsnCode": DIVISION_CODE,
+        "saleCmdtClstCode": CATEGORY_ID,
         "isEvent": "false",
         "isPackage": "false",
         "isMDPicked": "false",
