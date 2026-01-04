@@ -83,14 +83,15 @@ def parse_book(item):
         publisher = item.get("pbcmName", "")
         pub_date = item.get("rlseDate", "")
         
-        price_origin = item.get("orgPrice", 0)
-        price_sale = item.get("salePrice", 0)
+        price_origin = item.get("price", 0)
+        price_sale = item.get("sapr", 0)
         
-        review_count = item.get("rvwCnt", 0)
-        rating = item.get("rvwStar", 0.0)
+        review_count = item.get("revwCont", 0)
+        rating = item.get("revwRvgr", 0.0)
         
-        # 판매지수/순위 (없으면 0)
-        sales_index = item.get("saleCmdtClstSeq", 0) 
+        # 판매지수/순위 (API 응답에 직접적인 순위 필드가 없으므로 saleCmdtClstCode 사용하거나 0)
+        # saleCmdtClstSeq 키는 발견되지 않음.
+        sales_index = item.get("saleCmdtClstCode", 0) 
         
         sale_cmdt_id = item.get("saleCmdtId", "")
         detail_url = f"https://product.kyobobook.co.kr/detail/{sale_cmdt_id}" if sale_cmdt_id else ""
