@@ -45,7 +45,7 @@ def get_books(page):
         "isEvent": "false",
         "isPackage": "false",
         "isMDPicked": "false",
-        "sort": "new"
+        "sort": "sale" # 판매량순으로 변경
     }
 
     try:
@@ -86,12 +86,14 @@ def parse_book(item):
         price_origin = item.get("price", 0)
         price_sale = item.get("sapr", 0)
         
-        review_count = item.get("revwCont", 0)
-        rating = item.get("revwRvgr", 0.0)
+        # 리뷰 수 및 평점 (복수 키 확인)
+        review_count = item.get("revwCont") or item.get("whlRevwCont") or 0
+        rating = item.get("revwRvgr") or item.get("revwRvgrAvg") or 0.0
         
-        # 판매지수/순위 (API 응답에 직접적인 순위 필드가 없으므로 saleCmdtClstCode 사용하거나 0)
-        # saleCmdtClstSeq 키는 발견되지 않음.
-        sales_index = item.get("saleCmdtClstCode", 0) 
+        # 판매지수/순위
+        # productInfo 내에 더 자세한 정보가 있을 수 있음
+        product_info = item.get("productInfo", {})
+        sales_index = item.get("saleCmdtClstSeq") or product_info.get("saleCmdtClstSeq") or 0
         
         sale_cmdt_id = item.get("saleCmdtId", "")
         detail_url = f"https://product.kyobobook.co.kr/detail/{sale_cmdt_id}" if sale_cmdt_id else ""
@@ -133,6 +135,7 @@ def main():
         
         # 첫 번째 아이템 구조 확인용 로그 (개발 단계)
         if page == 1 and items:
+            logger.debug(f"First item full data: {json.dumps(items[0], ensure_ascii=False)}")
             logger.debug(f"First item keys: {items[0].keys()}")
 
         for item in items:
