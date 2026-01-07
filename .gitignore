@@ -58,3 +58,17 @@ pip-delete-this-directory.txt
 .idea/
 *.swp
 *.swo
+
+#
+*.csv
+*.sqlite3
+*.tsv
+*.db
+*.json
+*.log
+*.h5
+*.hdf5
+*.pkl
+*.parquet
+*.pickle
+*.model
